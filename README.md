@@ -46,7 +46,7 @@ The results are intended to support **exploratory and reproducible conformationa
 
 ### Requirements
 
-- **Python 3.12** is the version used for the fresh-install release checks. The package currently declares Python **3.10 or newer**, but not every Python/platform combination has been independently validated.
+- **Python 3.9 or newer.** Installation and runtime validation have been performed using Python 3.9.25 and 3.12.3 on Linux. Not every Python/platform combination has been independently validated.
 - A standard Python virtual environment and `pip`.
 - **carma** installed separately when using carma-based projection generation or structural processing.
 - **GROMACS** and its relevant executable(s) installed separately where required by GROMACS-native operations. The Python package does not install carma or GROMACS.
@@ -59,7 +59,7 @@ Clone the repository and create an isolated environment:
 ```bash
 git clone https://github.com/tasosmelas/clusterMD.git
 cd clusterMD
-python3.12 -m venv .venv
+python3 -m venv .venv
 ```
 
 Activate it in **Bash/Zsh**:
@@ -86,7 +86,30 @@ The package installs the `clusterMD` command into the active virtual environment
 
 ### Dependency compatibility
 
-An ordinary `pip install .` resolves compatible dependencies at installation time. Tested Python 3.12 workflows completed with **NumPy 2.5.4**, **SciPy 1.18.1**, **fast-hdbscan 0.3.2**, **Numba 0.68.0** and **scikit-learn 1.9.1**. This confirms compatibility for the workflows exercised, not for every Python environment or scientific use case.
+An ordinary `pip install .` resolves compatible dependencies at installation time. The following dependency configurations have been tested:
+
+| Dependency | Python 3.9.25 | Python 3.12.3 |
+|---|---|---|
+| NumPy | 1.26.4 | 2.5.4 |
+| SciPy | 1.13.1 | 1.18.1 |
+| fast-hdbscan | 0.2.2 | 0.3.2 |
+| Numba | 0.60.0 | 0.68.0 |
+| llvmlite | 0.43.0 | 0.50.0 |
+| scikit-learn | 1.6.1 | 1.9.1 |
+| Matplotlib | 3.9.4 | 3.11.2 |
+| psutil | 7.2.2 | 7.2.2 |
+
+Cross-environment clustering comparisons using identical five-dimensional dPCA projections yielded the following results:
+
+| Frames | Adjusted Rand Index | Raw label agreement |
+|---:|---:|---:|
+| 10,000 | 0.999762 | 99.980% |
+| 100,000 | 0.999904 | 99.983% |
+| 1,000,000 | 0.999969 | 99.9742% |
+
+Original frame identifiers and exported projection coordinates were identical across all three comparisons. Complete carma dPCA and GROMACS PCA workflows, including structural extraction, were successfully exercised under Python 3.9.25.
+
+Exact clustering assignments may vary across dependency versions. These results establish compatibility for the tested environments and workflows, rather than universal numerical equivalence.
 
 ## Input data and frame identity
 

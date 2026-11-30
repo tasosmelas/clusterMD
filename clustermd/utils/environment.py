@@ -6,6 +6,7 @@ import scipy
 import shutil
 import subprocess
 import sys
+from clustermd import __version__
 
 def get_software_env():
     """Detects software and library versions for the provenance report."""
@@ -37,7 +38,7 @@ def get_software_env():
             pass
             
     return {
-        "clusterMD_ver": "1.2.0",
+        "clusterMD_ver": __version__,
         "python_ver": sys.version.split()[0],
         "numpy_ver": np.__version__,
         "scipy_ver": scipy.__version__,

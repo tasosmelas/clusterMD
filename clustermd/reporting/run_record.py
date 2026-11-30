@@ -128,7 +128,7 @@ def _runtime_environment(spec):
     import platform
     from clustermd import __version__
     environment = {'clusterMD': __version__, 'python': platform.python_version()}
-    for name in ['numpy','scipy','fast-hdbscan','matplotlib','psutil']:
+    for name in ['numpy','scipy','fast-hdbscan','matplotlib','psutil','numba','llvmlite','scikit-learn']:
         try:
             environment[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
