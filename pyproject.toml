@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "clustermd"
 version = "1.2.0"
 description = "Multidimensional clustering and structural characterization of MD projections"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = ["numpy", "scipy", "fast-hdbscan", "matplotlib", "psutil"]
 
 [project.scripts]

@@ -1,6 +1,7 @@
 """Centralized input discovery and backend resolution for clusterMD."""
 
 from dataclasses import dataclass
+from typing import Optional
 from pathlib import Path
 import logging
 import os
@@ -22,14 +23,14 @@ GROMACS_TOPOLOGY_SUFFIXES = {".tpr", ".gro"}
 class ResolvedAnalysisInputs:
     """Resolved files and provider choices for one analysis run."""
 
-    projection_file: str | None
-    trajectory_file: str | None
-    topology_file: str | None
+    projection_file: Optional[str]
+    trajectory_file: Optional[str]
+    topology_file: Optional[str]
     projection_backend: str
     structural_backend: str
     source_family: str
-    trajectory_discovery: str | None = None
-    topology_discovery: str | None = None
+    trajectory_discovery: Optional[str] = None
+    topology_discovery: Optional[str] = None
     generate_projection: bool = False
 
 

@@ -1,6 +1,6 @@
 """Backend-independent configuration, observation identities, and result models."""
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Optional
 import numpy as np
 
 class ClusterMDError(Exception):
@@ -21,36 +21,36 @@ class PipelineExecutionError(ClusterMDError):
 
 @dataclass
 class ProjectionConfig:
-    projection_method: str | None = None
-    projection_dimensions: int | None = None
-    projection_stride: int | None = None
-    selection: str | None = None
+    projection_method: Optional[str] = None
+    projection_dimensions: Optional[int] = None
+    projection_stride: Optional[int] = None
+    selection: Optional[str] = None
     backend: str = "precomputed"
     generate: bool = False
-    segment: str | None = None
-    atom_preset: str | None = None
-    index_file: str | None = None
-    torsion_file: str | None = None
+    segment: Optional[str] = None
+    atom_preset: Optional[str] = None
+    index_file: Optional[str] = None
+    torsion_file: Optional[str] = None
     provenance: dict = field(default_factory=dict)
-    generation_backend: str | None = None
-    residues: str | None = None
-    frame_start: int | None = None
-    frame_stop: int | None = None
-    torsion_scope: str | None = None
-    carma_executable: str | None = None
+    generation_backend: Optional[str] = None
+    residues: Optional[str] = None
+    frame_start: Optional[int] = None
+    frame_stop: Optional[int] = None
+    torsion_scope: Optional[str] = None
+    carma_executable: Optional[str] = None
 
 @dataclass
 class ClusteringConfig:
     clustering_dimensions: int = 0
     analysis_step: int = 1
     min_cluster_size: int = 500
-    min_samples: int | None = 50
+    min_samples: Optional[int] = 50
     cluster_selection_method: str = "eom"
     automatic_parameters: bool = False
 
 @dataclass
 class StructuralConfig:
-    selection: str | None = None
+    selection: Optional[str] = None
     rmsd_threshold: float = 0.0
     backend: str = "carma"
     @property
@@ -62,17 +62,17 @@ class StructuralConfig:
 class ReportingConfig:
     temperature: float = 298.0
     top_changes: int = 15
-    diagnostic_pair: list[int] | None = None
+    diagnostic_pair: Optional[list[int]] = None
     max_events: int = 3
 
 @dataclass
 class AnalysisSpec:
-    projection_file: str | None = None
-    trajectory_file: str | None = None
-    topology_file: str | None = None
-    trajectory_discovery: str | None = None
-    topology_discovery: str | None = None
-    results_dir: str | None = None
+    projection_file: Optional[str] = None
+    trajectory_file: Optional[str] = None
+    topology_file: Optional[str] = None
+    trajectory_discovery: Optional[str] = None
+    topology_discovery: Optional[str] = None
+    results_dir: Optional[str] = None
     target_analysis_dir: str = "."
     command_line: str = ""
     projection: ProjectionConfig = field(default_factory=ProjectionConfig)
@@ -197,8 +197,8 @@ class AnalysisSpec:
 class ProjectionDataset:
     coordinates: np.ndarray
     sample_indices: np.ndarray
-    frame_indices: np.ndarray | None
-    times: np.ndarray | None = None
+    frame_indices: Optional[np.ndarray]
+    times: Optional[np.ndarray] = None
     feature_names: tuple[str, ...] = ()
     feature_type: str = "unknown"
     source: str = ""
@@ -240,10 +240,10 @@ class StructuralRequest:
     representative_frames: dict = field(default_factory=dict)
     retained_counts: dict = field(default_factory=dict)
     skip_processing: bool = False
-    trajectory_file: str | None = None
-    topology_file: str | None = None
-    trajectory_discovery: str | None = None
-    topology_discovery: str | None = None
+    trajectory_file: Optional[str] = None
+    topology_file: Optional[str] = None
+    trajectory_discovery: Optional[str] = None
+    topology_discovery: Optional[str] = None
 
 @dataclass
 class StructuralResult:
@@ -265,7 +265,7 @@ class ExecutionReportContext:
     available_dimensions: int
     requested_dimensions: int
     min_cluster_size: int
-    min_samples: int | None
+    min_samples: Optional[int]
     target_analysis_dir: str
     data_file: str
     timing_stats: dict
@@ -284,7 +284,7 @@ class AnalysisResult:
     projection: ProjectionDataset
     clustering: ClusteringResult
     characterization: CharacterizationResult
-    structural: StructuralResult | None
+    structural: Optional[StructuralResult]
     results_dir: str
     assignment_file: str
     timings: dict
