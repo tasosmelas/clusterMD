@@ -304,7 +304,7 @@ For every assigned cluster, clusterMD calculates the arithmetic centroid in the 
 
 Structural processing takes place **after** clustering and cannot redefine the original HDBSCAN assignments. The available output depends on the backend and the supplied structural inputs.
 
-For **carma**, the present workflow extracts the cluster-member DCD, fits the ensemble to the selected observed representative, and produces a superposition when supported by the native run. RMSD values for optional filtering are obtained from carma's **representative-relative fit RMSD**, not RMSD to an averaged structure. The complete fitted cluster trajectory is preserved; if a positive RMSD threshold is applied successfully, an additional retained/core subset is produced. The selection does not change the cluster population or representative definition.
+For **carma**, the present workflow extracts the cluster-member DCD, fits the ensemble to the selected observed representative, and produces a superposition when supported by the native run. RMSD values for optional filtering are obtained from carma's **representative-relative fit RMSD**, not RMSD to an averaged structure. The complete fitted cluster trajectory is preserved. The full fitted trajectory and its superposition are saved alongside the matching PSF. If filtering produces a core DCD, carma also writes a separate core superposition. A single frame is exported directly as a PDB. The selection does not change the cluster population or representative definition.
 
 For **GROMACS**, the workflow extracts and fits structures using its native backend, produces per-cluster representatives and structural outputs, and reports the number retained under the selected RMSD criterion. Specific filenames and fitted-trajectory formats may differ from carma outputs.
 
@@ -344,7 +344,9 @@ Depending on mode, backend and input availability, relevant outputs include:
 | `cluster_XXXX_representative.pdb` | Observed-frame representative structure, where structural extraction succeeds |
 | `cluster_XXXX.dcd` | Full fitted carma cluster-member ensemble, when produced |
 | `cluster_XXXX_core.dcd` | Optional carma RMSD-retained subset, when produced |
-| `cluster_XXXX_superposition.pdb` | carma superposition, when generated |
+| `cluster_XXXX_superposition.pdb` | carma superposition of the full cluster ensemble |
+| `cluster_XXXX_core_superposition.pdb` | carma superposition of the RMSD-retained core, when produced |
+| `cluster_XXXX.psf` | Matching carma topology for both cluster DCDs |
 | Backend-specific structural directories/files | GROMACS structural outputs and associated retention information |
 
 Not every file appears in every run. In particular, `--cluster-only` intentionally omits full characterization, figures and structural extraction. The analysis report explicitly labels stages that were **not performed**. Numeric diagnostic labels such as `PASSED` or `NOT_ASSESSED` describe a specific diagnostic's scope; they are not claims of general scientific validation.
