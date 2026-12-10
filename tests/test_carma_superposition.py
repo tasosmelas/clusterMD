@@ -12,7 +12,7 @@ from clustermd.structural.carma import _process_single_cluster
 
 
 class CarmaSuperpositionTest(unittest.TestCase):
-    def test_superposition_uses_core_when_available(self):
+    def test_exports_full_and_optional_core_with_matching_topology(self):
         full_frames = "10 20 30 40"
         for threshold, fit_rms, sort_fails, writes_fit, expected_core in [
             (2.0, "0 2 2.5 1", False, True, "10 20 40"),
@@ -33,7 +33,7 @@ class CarmaSuperpositionTest(unittest.TestCase):
                     original_dcd = output / "input.dcd"
                     original_psf = output / "input.psf"
                     original_dcd.write_text(full_frames)
-                    original_psf.touch()
+                    original_psf.write_text("original atoms")
 
                     def run_carma(args, run_dir):
                         work = Path(run_dir)
@@ -48,6 +48,8 @@ class CarmaSuperpositionTest(unittest.TestCase):
                                 ordinals = (work / "temp_frames.dat").read_text().split()
                                 frames = [frames[int(ordinal) - 1] for ordinal in ordinals]
                             reordered.write_text(" ".join(frames))
+                        elif "-cov" in args and "-w" in args:
+                            (work / "carma.selected_atoms.psf").write_text("selected atoms")
                         elif "-fit" in args:
                             if writes_fit:
                                 (work / "carma.fitted.dcd").write_text(Path(args[-2]).read_text())
@@ -57,6 +59,8 @@ class CarmaSuperpositionTest(unittest.TestCase):
                                     "".join(f"{ordinal} {value}\n" for ordinal, value in values)
                                 )
                         elif "-super" in args:
+                            expected_atoms = "selected atoms" if writes_fit else "original atoms"
+                            self.assertEqual(expected_atoms, Path(args[-1]).read_text())
                             (work / "carma.superposition.pdb").write_text(Path(args[-2]).read_text())
                         elif "-pdb" in args:
                             source = Path(args[-2])
@@ -86,7 +90,14 @@ class CarmaSuperpositionTest(unittest.TestCase):
                         self.assertFalse(core.exists())
                     else:
                         self.assertEqual(expected_core, core.read_text())
-                    expected_superposition = expected_core or full_frames
-                    pdb = output / "cluster_0000_superposition.pdb"
-                    self.assertEqual(expected_superposition, pdb.read_text())
-                    self.assertEqual(len(expected_superposition.split()), retained_counts[0])
+                    full_pdb = output / "cluster_0000_superposition.pdb"
+                    self.assertEqual(full_frames, full_pdb.read_text())
+                    topology = output / "cluster_0000.psf"
+                    self.assertEqual("selected atoms" if writes_fit else "original atoms",
+                                     topology.read_text())
+                    core_pdb = output / "cluster_0000_core_superposition.pdb"
+                    if expected_core is None:
+                        self.assertFalse(core_pdb.exists())
+                    else:
+                        self.assertEqual(expected_core, core_pdb.read_text())
+                    self.assertEqual(len((expected_core or full_frames).split()), retained_counts[0])
